@@ -449,7 +449,7 @@ Example response from the API reference, abridged — real values depend on the 
 | `results[].district` | string |  |
 | `results[].province` | string |  |
 | `results[].global_id` | integer |  |
-| `results[].plot_area` | object |  |
+| `results[].plot_area` | null |  |
 | `results[].floor_area` | integer |  |
 | `results[].price_type` | string |  |
 | `results[].promo_text` | string |  |
