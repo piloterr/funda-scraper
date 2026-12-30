@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Funda Scraper API by Piloterr – scrape Funda data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=funda-scraper"><img src="images/banner.png" alt="Funda Scraper API by Piloterr – scrape Funda data as JSON" width="100%"></a>
 </p>
 
 # Funda Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=funda-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Funda Scraper API** lets you extract public data from Funda as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Funda Property API** — Read one Funda listing from its URL.
-- **Funda Search API** — Search Funda by place.
+- **Funda Property API** — Read one Funda listing for sale or rent from its URL: price, living area, energy label, photos and feature groups.
+- **Funda Search API** — Search homes for sale or rent on funda.nl by city, area or search URL: address, price, size, energy label and agency.
 
 Use it for property price monitoring, market analytics, investment sourcing or rental yield models.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Funda Property API](#funda-property-api) | `/v2/funda/property` | 200 | Read one Funda listing from its URL. You get the asking price, living area, and the feature groups. |
-| [Funda Search API](#funda-search-api) | `/v2/funda/search` | 200 | Search Funda by place. Set offering to koop for sale or huur for rent, then page the listings. |
+| [Funda Property API](#funda-property-api) | `/v2/funda/property` | 200 | Read one Funda listing for sale or rent from its URL |
+| [Funda Search API](#funda-search-api) | `/v2/funda/search` | 200 | Search homes for sale or rent on funda.nl by city, area or search URL |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for property price monitoring, market analytics, investment sourcing or r
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=funda-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Funda Property API
 
-Read one Funda listing from its URL. You get the asking price, living area, and the feature groups.
+Read one Funda listing for sale or rent from its URL: price, living area, energy label, photos and feature groups.
 
 `GET | POST https://api.piloterr.com/v2/funda/property` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Funda listing from its URL. You get the asking price, living area, and 
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Listing URL on www.funda.nl, under /detail/koop or /detail/huur. |
+| `query` | string | ✅ | Listing URL on funda.nl under /detail/koop/ (sale) or /detail/huur/ (rent), or its path starting with /detail/. |
 
 ### Python example
 
@@ -99,7 +99,6 @@ type FundaProperty = {
   features?: {
     id?: string;
     items?: {
-      id?: string;
       label?: string;
       value?: string;
     }[];
@@ -215,8 +214,7 @@ Example response from the API reference, abridged — real values depend on the 
   ],
   "is_auction": false,
   "photos_360": [
-    "https://cloud.funda.nl/listing-management/e3ae662c-5ce0-4952-b3c5-eda8703c5543",
-    "https://cloud.funda.nl/listing-management/800b9f03-2cee-4b44-b1a7-286c2e3e1f87"
+    "https://cloud.funda.nl/listing-management/e3ae662c-5ce0-4952-b3c5-eda8703c5543"
   ],
   "promo_text": "Sfeervol appartement met verdiept balkon in de Hoofdorppleinbuurt!",
   "description": "In een van de mooiste straten van de geliefde Hoofddorppleinbuurt ligt dit lichte en sfeervolle driekamerappartement van circa 60 m², met…",
@@ -232,35 +230,35 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | integer |  |
-| `url` | string |  |
-| `city` | string |  |
-| `price` | integer |  |
-| `title` | string |  |
-| `labels[]` | object[] |  |
+| `id` | integer | Listing number from the URL. |
+| `url` | string | URL that was read. |
+| `city` | string | City. |
+| `price` | integer | Asking price, or monthly or periodic rent. |
+| `title` | string | Street and house number. |
+| `labels[]` | object[] | Badges with text and type. |
 | `labels[].text` | string |  |
 | `labels[].type` | string |  |
-| `photos` | string[] |  |
-| `videos` | string[] |  |
-| `country` | string |  |
-| `bedrooms` | integer |  |
-| `currency` | string |  |
-| `features[]` | object[] |  |
+| `photos` | string[] | Photo URLs. |
+| `videos` | string[] | Video URLs. |
+| `country` | string | Country. |
+| `bedrooms` | integer | Number of bedrooms. |
+| `currency` | string | EUR when a price is present. |
+| `features[]` | object[] | Feature groups with title and nested items (label, value). |
 | `features[].id` | string |  |
 | `features[].items[]` | object[] |  |
 | `features[].title` | string |  |
-| `latitude` | number |  |
-| `province` | string |  |
-| `subtitle` | string |  |
-| `global_id` | integer |  |
-| `longitude` | number |  |
-| `highlights[]` | object[] |  |
+| `latitude` | number | Latitude. |
+| `province` | string | Province. |
+| `subtitle` | string | Postcode and city. |
+| `global_id` | integer | Funda internal listing id. |
+| `longitude` | number | Longitude. |
+| `highlights[]` | object[] | Highlights with category, title and description. |
 | `highlights[].title` | string |  |
 | `highlights[].category` | string |  |
 
 ## Funda Search API
 
-Search Funda by place. Set offering to koop for sale or huur for rent, then page the listings.
+Search homes for sale or rent on funda.nl by city, area or search URL: address, price, size, energy label and agency.
 
 `GET | POST https://api.piloterr.com/v2/funda/search` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -268,9 +266,9 @@ Search Funda by place. Set offering to koop for sale or huur for rent, then page
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | City, area, or a Funda search URL. |
-| `offering` | string | — | Sale or rent when query is a place. |
-| `page` | number | — | Page from 1. Example: 2. Funda receives this as search_result=2. Page 1 and page 2 return different listings. |
+| `query` | string | ✅ | A city or area name, or a funda.nl search URL. The URL of a single listing is refused. |
+| `offering` | string | — | koop for sale (default) or huur for rent, when query is a place. buy, sale and rent are accepted too. A search URL keeps its own offering. |
+| `page` | number | — | Page number, starting at 1. It replaces any page number written in a search URL. |
 
 ### Python example
 
@@ -431,7 +429,7 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Listings: ids, url, offering and object type, address, price, size, rooms, energy label, images, publish date and estate agency. |
 | `results[].id` | integer |  |
 | `results[].url` | string |  |
 | `results[].city` | string |  |
@@ -484,7 +482,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Funda plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Funda plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=funda-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -500,7 +498,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/funda/property` **200**, `/v2/funda/search` **200**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/funda/property` **200**, `/v2/funda/search` **200**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=funda-scraper) for plans.
 
 ### What data does the Funda API return?
 
@@ -543,20 +541,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=funda-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=funda-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=funda-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=funda-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Funda is a trademark of its respective owner. This repository is not affiliated with or endorsed by Funda. Examples are released under the MIT license.</sub>
